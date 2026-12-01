@@ -221,6 +221,8 @@ python main.py -i data/input.json -o /root/out.json  # код 2
 ```bash
 PYTHONPATH=src python -m unittest discover tests -v
 ```
+<img width="1145" height="596" alt="tets" src="https://github.com/user-attachments/assets/92f29eb7-3a6f-47e2-a40c-92dc9efcaafb" />
+
 
 Покрыты все четыре подпакета (фабрики, декораторы, анализатор, конвейер)
 
@@ -234,6 +236,6 @@ PYTHONPATH=src python -m unittest discover tests -v
 ## Автор
 
 - **ФИО:** Рудаков Александр Иванович
-- **Группа:** ГРУППА ИТ-1
+- **Группа:** ИТ-1
 - **Вариант Л.Р. № 8:** Closure_4
 
