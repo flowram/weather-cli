@@ -1,8 +1,9 @@
 import argparse
 import functools
 import json
+import logging
+from typing import Any
 import sys
-from datetime import datetime
 from pathlib import Path
 from . import __version__
 from .analyzers import WeatherReport
@@ -12,8 +13,10 @@ from .factories import (
     create_pressure_normalizer,
     create_rainfall_filter,
 )
+from .logger import setup_logging
 
 LOG_PATH = Path("data") / "app.log"
+logger = logging.getLogger("weathercli")
 
 EXAMPLES = """примеры:
   python main.py -i data/input.json --mode process --min-mm 3 -v
@@ -45,7 +48,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "-v", "--verbose", action="store_true",
-        help="подробный вывод",
+        help="подробный вывод[DEBUG]",
     )
     parser.add_argument(
         "--min-mm", type=float, default=None,
@@ -61,39 +64,23 @@ def parse_args() -> argparse.Namespace:
     )
     return parser.parse_args()
 
-
-def write_log(message: str, level: str = "INFO") -> None:
-    """Дописывает строку в data/app.log: [дата время] [УРОВЕНЬ] сообщение."""
-    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    try:
-        LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-        with LOG_PATH.open("a", encoding="utf-8") as log_file:
-            log_file.write(f"[{timestamp}] [{level}] {message}\n")
-    except OSError as error:
-        print(f"Не удалось записать журнал: {error}", file=sys.stderr)
-
-
 def load_data(path: Path) -> dict:
-    """Читает и проверяет данные; пустой файл даёт пустые данные."""
+    """Читает и проверяет данные"""
     if path.is_dir():
         raise IsADirectoryError(str(path))
     text = path.read_text(encoding="utf-8")
     if not text.strip():
-        message = f"Предупреждение: файл пустой: {path}"
-        print(message)
-        write_log(message, "WARNING")
+        logger.warning(f"Файл пустой: {path}")
         return {}
     data = json.loads(text)
     if not isinstance(data, dict):
-        raise ValueError("ожидался JSON-объект, например "
-                         '{"temperature": [1, 2]}')
+        raise ValueError("Ожидался json")
     for key, values in data.items():
-        if not isinstance(values, list) or not all(
-            isinstance(value, (int, float)) for value in values
-        ):
-            raise ValueError(f"показатель '{key}' должен быть списком чисел")
-    write_log(f"Загружен файл: {path} ({len(text)} символов)")
+        if not isinstance(values, list) or not all(isinstance(x, (int, float)) for x in values):
+            raise ValueError(f"Показатель {key} должен быть списокм чисел")
+    logger.info(f"Загружен файл: {path}, ({len(text)} символов)")
     return data
+
 
 def _compact_list_dumps(data: Any, indent: int = 2) -> str:
     """JSON с отступами, но списки чисел — в одну строку."""
@@ -122,8 +109,7 @@ def save_data(data: dict, path: Path) -> None:
 
 def report_error(message: str, code: int) -> int:
     """Печатает ошибку, пишет её в журнал и возвращает код выхода."""
-    print(message, file=sys.stderr)
-    write_log(message, "ERROR")
+    logger.error(message)
     return code
 
 
@@ -132,7 +118,7 @@ def log_step(transformer):
     @functools.wraps(transformer)
     def wrapper(weather):
         result = transformer(weather)
-        write_log(f"Применён фильтр: {transformer.__name__}, "
+        logger.info(f"Применён фильтр: {transformer.__name__}, "
                   f"значений после: {len(WeatherReport(result))}")
         return result
     return wrapper
@@ -154,18 +140,16 @@ def mode_process(data: dict, args: argparse.Namespace) -> dict:
     """Собирает конвейер из фабрик по аргументам и применяет его."""
     filters = build_filters(args)
     if not filters:
-        print("Фильтры не заданы — возвращаю исходные данные")
-        write_log("Фильтры не заданы", "WARNING")
+        logger.warning("Фильтры не заданы — возвращаю исходные данные")
         return data
-    return WeatherPipeline(filters, verbose=args.verbose).process(data)
+    return WeatherPipeline(filters).process(data)
 
 
 def mode_analyze(data: dict, args: argparse.Namespace) -> None:
     """Применяет преобразователи через анализатор, показывает историю."""
     filters = build_filters(args)
     if not filters:
-        print("Фильтры не заданы — данные без изменений")
-        write_log("Фильтры не заданы", "WARNING")
+        logger.warning("Фильтры не заданы — данные без изменений")
     report = WeatherReport(data)
     for transformer in filters:
         report(transformer)
@@ -192,8 +176,9 @@ def mode_stats(data: dict, args: argparse.Namespace) -> None:
 def main() -> int:
     """Связывает всё воедино и возвращает код выхода."""
     args = parse_args()
-    write_log(f"Запуск weathercli {__version__}")
-    write_log(f"Аргументы: {vars(args)}")
+    setup_logging(LOG_PATH, args.verbose)
+    logger.info(f"Запуск weathercli {__version__}")
+    logger.debug(f"Аргументы: {vars(args)}")
     input_path = Path(args.input)
     output_path = Path(args.output)
 
@@ -211,10 +196,10 @@ def main() -> int:
         return report_error(
             f"Ошибка: неверный формат данных в {input_path}: {error}", 3)
 
-    write_log(f"Режим работы: {args.mode}")
+    logger.info(f"Режим работы: {args.mode}")
     if args.mode == "process":
         result = mode_process(data, args)
-        write_log("Обработка завершена")
+        logger.info("Обработка завершена")
         try:
             save_data(result, output_path)
         except PermissionError:
@@ -223,14 +208,13 @@ def main() -> int:
         except OSError as error:
             return report_error(
                 f"Ошибка записи в {output_path}: {error}", 2)
-        print("Результат сохранён:", output_path)
-        write_log(f"Результат сохранён: {output_path}")
+        logger.info(f"Результат сохранён: {output_path}")
     elif args.mode == "analyze":
         mode_analyze(data, args)
-        write_log("Обработка завершена")
+        logger.info("Обработка завершена")
     else:
         mode_stats(data, args)
-        write_log("Обработка завершена")
+        logger.info("Обработка завершена")
 
-    write_log("Завершение работы, код выхода 0")
+    logger.info("Завершение работы, код выхода 0")
     return 0

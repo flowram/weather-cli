@@ -40,7 +40,7 @@ class TestWeatherPipeline(unittest.TestCase):
             "pressure_normalizer",
         ])
 
-    def test_empty_pipeline_returns_data_unchanged(self):
+    def test_empty_pipeline(self):
         pipeline = WeatherPipeline([])
         self.assertEqual(pipeline.process(self.weather), self.weather)
 

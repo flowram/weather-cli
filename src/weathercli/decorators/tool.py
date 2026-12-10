@@ -1,7 +1,10 @@
 import functools
 from typing import Any, Callable
-
+import logging
 from ..utils import format_value
+
+logger = logging.getLogger(__name__)
+
 
 def log_calls(func: Callable[..., Any]) -> Callable[..., Any]:
     """Печатает аргументы и результат каждого вызова функции."""
@@ -10,9 +13,9 @@ def log_calls(func: Callable[..., Any]) -> Callable[..., Any]:
         arguments = [format_value(arg) for arg in args]
         for name, value in kwargs.items():
             arguments.append(f"{name}={format_value(value)}")
-        print(f"[LOG] Вызов '{func.__name__}' с аргументами: {', '.join(arguments)}")
+        logger.debug(f"Вызов '{func.__name__}' с аргументами: {', '.join(arguments)}")
         result = func(*args, **kwargs)
-        print(f"[LOG] Результат: {format_value(result)}")
+        logger.debug(f"Результат: {format_value(result)}")
         return result
     return wrapper
 

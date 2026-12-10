@@ -1,5 +1,3 @@
-from typing import Iterable
-
 from ..utils import Transformer, Weather
 
 
