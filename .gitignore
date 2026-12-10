@@ -7,3 +7,5 @@ env/
 .vscode/
 data/output.*
 data/app.log
+*.prof
+*.out

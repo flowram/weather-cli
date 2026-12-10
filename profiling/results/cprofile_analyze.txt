@@ -1,0 +1,46 @@
+Режим analyze: 100 прогонов, 30000 значений на прогон
+
+--- Топ-20 по cumulative ---
+         2812501 function calls (2810701 primitive calls) in 0.549 seconds
+
+   Ordered by: cumulative time
+   List reduced from 22 to 20 due to restriction <20>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      100    0.001    0.000    0.549    0.005 my_profile.py:69(run_analyze_mode)
+      300    0.001    0.000    0.542    0.002 analyzer.py:14(__call__)
+      100    0.140    0.001    0.211    0.002 transforms.py:6(celsius_to_fahrenheit)
+  2800200    0.202    0.000    0.202    0.000 {method 'append' of 'list' objects}
+      100    0.113    0.001    0.188    0.002 transforms.py:35(pressure_normalizer)
+      100    0.086    0.001    0.143    0.001 transforms.py:20(rainfall_filter)
+      100    0.001    0.000    0.004    0.000 analyzer.py:26(__str__)
+ 1800/300    0.002    0.000    0.004    0.000 utils.py:9(format_value)
+      400    0.000    0.000    0.003    0.000 {method 'join' of 'str' objects}
+     1800    0.000    0.000    0.002    0.000 utils.py:18(<genexpr>)
+     5600    0.001    0.000    0.001    0.000 {built-in method builtins.isinstance}
+ 1000/700    0.000    0.000    0.000    0.000 {built-in method builtins.len}
+      100    0.000    0.000    0.000    0.000 my_profile.py:55(build_transformers)
+      100    0.000    0.000    0.000    0.000 analyzer.py:19(__len__)
+      100    0.000    0.000    0.000    0.000 analyzer.py:9(__init__)
+      100    0.000    0.000    0.000    0.000 {method 'values' of 'dict' objects}
+      100    0.000    0.000    0.000    0.000 transforms.py:4(create_celsius_to_fahrenheit)
+      100    0.000    0.000    0.000    0.000 transforms.py:18(create_rainfall_filter)
+      100    0.000    0.000    0.000    0.000 transforms.py:33(create_pressure_normalizer)
+      100    0.000    0.000    0.000    0.000 {method 'items' of 'dict' objects}
+
+
+
+--- Топ-5 по tottime (собственное время) ---
+         2812501 function calls (2810701 primitive calls) in 0.549 seconds
+
+   Ordered by: internal time
+   List reduced from 22 to 5 due to restriction <5>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+  2800200    0.202    0.000    0.202    0.000 {method 'append' of 'list' objects}
+      100    0.140    0.001    0.211    0.002 transforms.py:6(celsius_to_fahrenheit)
+      100    0.113    0.001    0.188    0.002 transforms.py:35(pressure_normalizer)
+      100    0.086    0.001    0.143    0.001 transforms.py:20(rainfall_filter)
+ 1800/300    0.002    0.000    0.004    0.000 utils.py:9(format_value)
+
+
