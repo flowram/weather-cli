@@ -225,6 +225,56 @@ PYTHONPATH=src python -m unittest discover tests -v
 Покрыты все четыре подпакета (фабрики, декораторы, анализатор, конвейер)
 
 ---
+## Логирование
+
+Проект использует модуль `logging` (настройка — `src/weathercli/logger.py`,
+функция `setup_logging`). Сообщения выводятся в консоль и дописываются
+в файл `data/app.log` (режим `"a"`), формат строки:
+`[ГГГГ-ММ-ДД ЧЧ:ММ:СС] [УРОВЕНЬ] сообщение`.
+
+| Уровень | Что логируется |
+|---|---|
+| DEBUG | аргументы запуска, шаги конвейера, вызовы функций с `@log_calls` |
+| INFO | запуск, загрузка файла, применённые фильтры, сохранение, завершение |
+| WARNING | пустой файл, не заданы фильтры |
+| ERROR | нет файла, ошибка формата, нет прав на запись |
+
+Без флага `-v` в консоли видны INFO, WARNING и ERROR, с `-v` — ещё и DEBUG.
+В файл всегда пишутся все уровни.
+
+```
+python main.py -i data/input.json --mode process --min-mm 3 -v
+python main.py -i data/input.json --mode process --min-mm 3
+```
+---
+## Отладка
+
+Баги исправлялись через отладчик IDE, а не через `print()`:
+
+1. Поставить точку останова: клик слева от номера строки (красная точка).
+2. Запустить отладку: VS Code — `F5`, PyCharm — `Shift + F9`.
+3. Идти по коду пошагово: Step Over (`F10`) и Step Into (`F11`),
+   значения переменных смотреть в панели Variables.
+4. Без IDE: `python -m pdb файл.py` (команды `n`, `s`, `p переменная`, `c`).
+
+Отчёт об отладке: `REPORT_DEBUGGING.md`.
+
+---
+## Профилирование
+
+cProfile и timeit запускаются одним скриптом:
+
+```
+python profiling/my_profile.py
+```
+
+Результаты сохраняются в `profiling/results/`: `cprofile_process.txt`,
+`cprofile_analyze.txt`, `cprofile_stats.txt`, `timeit_results.txt`.
+Файлы `*.prof` и `*.out` в репозиторий не попадают.
+
+Отчёт о профилировании: `REPORT_PROFILING.md`.
+
+---
 ## Ссылка на репозиторий
 
 <https://github.com/USERNAME/weathercli>
