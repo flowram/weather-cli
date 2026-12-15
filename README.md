@@ -277,6 +277,38 @@ python profiling/my_profile.py
 Отчёт о профилировании: `REPORT_PROFILING.md`.
 
 ---
+## Тестирование
+
+Тесты написаны на `pytest` (папка `tests/`). Общие фикстуры лежат
+в `tests/conftest.py`, настройки pytest — в `pytest.ini`
+(путь `src` подключается автоматически, `PYTHONPATH` задавать не нужно).
+
+```
+pip install -r requirements.txt
+pytest tests/ -v
+
+# только один файл
+pytest tests/test_factories.py -v
+```
+
+| Файл | Что проверяет |
+|---|---|
+| `tests/test_factories.py` | фабрики-преобразователи и `create_pipeline` |
+| `tests/test_decorators.py` | `log_calls`, `count_calls`, `retry`, `functools.wraps` |
+| `tests/test_analyzers.py` | класс `WeatherReport` |
+| `tests/test_pipeline.py` | класс `WeatherPipeline` |
+| `tests/test_edge_cases.py` | пустые данные, отсутствующий ключ, один элемент, фильтр пропускает всё или ничего, исключения |
+
+## Покрытие кода
+
+```
+coverage run -m pytest tests/ -v
+coverage report
+```
+
+Результат: покрытие 96% (полный вывод и анализ — в `REPORT_COVERAGE.md`).
+
+---
 ## Ссылка на репозиторий
 
 <https://github.com/USERNAME/weathercli>
