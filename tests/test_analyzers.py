@@ -1,35 +1,50 @@
-import unittest
+import pytest
 
 from weathercli.analyzers import WeatherReport
-from weathercli.factories import (create_celsius_to_fahrenheit, create_rainfall_filter)
+from weathercli.factories import (
+    create_celsius_to_fahrenheit,
+    create_rainfall_filter,
+)
 
 
-class TestWeatherReport(unittest.TestCase):
-    def setUp(self):
-        self.weather = {"temperature": [0, 10], "rainfall": [1.0, 5.0, 9.0]}
-
-    def test_len_counts_all_values(self):
-        self.assertEqual(len(WeatherReport(self.weather)), 5)
-
-    def test_call_applies_transformer_and_records_history(self):
-        report = WeatherReport(self.weather)
-        report(create_celsius_to_fahrenheit())
-        report(create_rainfall_filter(5.0))
-        self.assertEqual(
-            report.history(), ["celsius_to_fahrenheit", "rainfall_filter"]
-        )
-        self.assertEqual(len(report), 4)
-
-    def test_str_contains_data(self):
-        text = str(WeatherReport(self.weather))
-        self.assertIn("Отчёт о погоде:", text)
-        self.assertIn("temperature", text)
-
-    def test_original_data_is_not_changed(self):
-        report = WeatherReport(self.weather)
-        report(create_rainfall_filter(5.0))
-        self.assertEqual(self.weather["rainfall"], [1.0, 5.0, 9.0])
+@pytest.fixture
+def report(sample_weather):
+    """Отчёт на свежих тестовых данных."""
+    return WeatherReport(sample_weather)
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_len_returns_total_number_of_values(report):
+    assert len(report) == 17
+
+
+def test_call_applies_transformer_to_data(report):
+    report(create_rainfall_filter(3.0))
+    assert len(report) == 15
+
+
+def test_call_adds_transformer_name_to_history(report):
+    report(create_celsius_to_fahrenheit())
+    assert report.history() == ["celsius_to_fahrenheit"]
+
+
+def test_history_of_new_report_is_empty(report):
+    assert report.history() == []
+
+
+def test_history_keeps_transformers_in_order_of_application(report):
+    report(create_rainfall_filter(3.0))
+    report(create_celsius_to_fahrenheit())
+    assert report.history() == ["rainfall_filter", "celsius_to_fahrenheit"]
+
+
+def test_str_shows_readable_report_instead_of_memory_address(report):
+    text = str(report)
+    assert text.startswith("Отчёт о погоде")
+    assert "temperature" in text
+    assert "object at" not in text
+
+
+def test_report_does_not_change_original_data(sample_weather):
+    report = WeatherReport(sample_weather)
+    report(create_rainfall_filter(3.0))
+    assert len(sample_weather["rainfall"]) == 6
