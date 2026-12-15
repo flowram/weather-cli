@@ -311,7 +311,7 @@ coverage report
 ---
 ## Ссылка на репозиторий
 
-<https://github.com/USERNAME/weathercli>
+<https://github.com/flowram/weathercli>
 
 ---
 
